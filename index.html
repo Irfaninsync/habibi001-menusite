@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habibi Arabian Mandi | Premium Dining</title>
+  <meta name="description" content="Experience authentic Arabian Mandi and high-end dining at Habibi." />
+
+  <!-- Google Fonts: Playfair Display (Heading) & Poppins (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#080808',
+            primaryGold: '#C8A951',
+            softGold: '#E6C87A',
+            textWhite: '#F5F5F5',
+            cardBg: '#111111',
+            darkAccent: '#0d0d0d'
+          },
+          fontFamily: {
+            heading: ['"Playfair Display"', 'serif'],
+            body: ['Poppins', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: #080808;
+      --primary-gold: #C8A951;
+      --soft-gold: #E6C87A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: #F5F5F5;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--primary-gold);
+      border-radius: 3px;
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, var(--soft-gold) 0%, var(--primary-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gold-border-gradient {
+      border: 1px solid transparent;
+      border-image: linear-gradient(to right, transparent, var(--primary-gold), transparent) 1;
+    }
+
+    /* ── Nav ── */
+    #navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(8, 8, 8, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(200, 169, 81, 0.1);
+      transition: all 0.4s ease;
+    }
+
+    #navbar.scrolled {
+      background: rgba(8, 8, 8, 0.98);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 245, 0.7);
+      transition: color 0.3s;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--soft-gold);
+      transition: width 0.35s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--soft-gold);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    /* ── Mobile Menu Toggle ── */
+    #mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 8, 0.98);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    #mobile-menu.open {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+      }
+
+      to {
+        opacity: 1;
+        backdrop-filter: blur(10px);
+      }
+    }
+
+    /* ── Hero ── */
+    #home {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, rgba(200, 169, 81, 0.08) 0%, transparent 60%);
+    }
+
+    /* ── Mascot Container (Fixed to Viewport) ── */
+    #live-mascot-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      width: 100px;
+      height: 130px;
+      z-index: 9999;
+      pointer-events: none;
+      /* Let clicks pass through except on SVG */
+    }
+
+    #mascot-svg {
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+    }
+
+    /* SVG Part Styles */
+    .mascot-skin {
+      fill: #f3cbb0;
+    }
+
+    .mascot-thobe {
+      fill: #ffffff;
+    }
+
+    .mascot-beard {
+      fill: #111111;
+    }
+
+    .mascot-gold {
+      fill: #C8A951;
+    }
+
+    .mascot-eye {
+      fill: #ffffff;
+    }
+
+    .mascot-pupil {
+      fill: #111;
+    }
+
+    /* ── Sections ── */
+    .section-padding {
+      padding: 100px 24px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 500;
+      text-align: center;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: rgba(245, 245, 245, 0.5);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 0 auto 60px;
+      max-width: 150px;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary-gold));
+    }
+
+    .divider-line.rev {
+      background: linear-gradient(90deg, var(--primary-gold), transparent);
+    }
+
+    .divider-gem {
+      width: 4px;
+      height: 4px;
+      background: var(--soft-gold);
+      transform: rotate(45deg);
+    }
+
+    /* ── COMPACT MENU UI (Rows instead of huge cards) ── */
+    .menu-category-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--soft-gold);
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(200, 169, 81, 0.2);
+      padding-bottom: 10px;
+    }
+
+    .menu-list-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(200, 169, 81, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: row;
+      /* Horizontal layout for compact mobile */
+      align-items: center;
+      gap: 20px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-list-card:hover {
+      background: #141414;
+      border-color: rgba(200, 169, 81, 0.4);
+      transform: translateX(4px);
+    }
+
+    /* Thumbnail for dishes */
+    .dish-img-wrap {
+      width: 90px;
+      height: 90px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(200, 169, 81, 0.2);
+    }
+
+    @media (min-width: 768px) {
+      .dish-img-wrap {
+        width: 120px;
+        height: 120px;
+      }
+    }
+
+    .dish-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+
+    .menu-list-card:hover .dish-img-wrap img {
+      transform: scale(1.1);
+    }
+
+    .dish-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .dish-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+      gap: 12px;
+    }
+
+    .dish-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--text-white);
+      line-height: 1.2;
+    }
+
+    .dish-price {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--primary-gold);
+      white-space: nowrap;
+    }
+
+    .dish-desc {
+      font-size: 0.8rem;
+      color: rgba(245, 245, 245, 0.55);
+      line-height: 1.5;
+    }
+
+    /* ── Scroll reveal init ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════ NAV ══════════════════════════ -->
+  <nav id="navbar">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="scrollToId('home')">
+        <!-- Minimal sleek logo -->
+        <img src="logo.png" alt="Habibi Logo" class="h-8 w-auto object-contain drop-shadow-md"
+          onerror="this.style.display='none'" />
+        <span class="font-heading text-lg tracking-[0.15em] gold-text font-medium hidden sm:block">HABIBI</span>
+      </div>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-8">
+        <span class="nav-link" onclick="scrollToId('home')">Home</span>
+        <span class="nav-link" onclick="scrollToId('about')">About Us</span>
+        <span class="nav-link" onclick="scrollToId('menu')">Menu</span>
+        <span class="nav-link" onclick="scrollToId('order')">Order Now</span>
+        <span class="nav-link" onclick="scrollToId('contact')">Contact</span>
+      </div>
+
+      <!-- Mobile Burger -->
+      <button id="burger-btn" class="md:hidden text-primaryGold focus:outline-none">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6H20M4 12H20M4 18H20" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Fullscreen Menu -->
+  <div id="mobile-menu">
+    <button id="close-menu-btn" class="absolute top-6 right-6 text-primaryGold">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+    <span class="nav-link text-xl" onclick="closeMenuAndScroll('home')">Home</span>
+    <span class="nav-link text-xl" onclick="closeMenuAndScroll('about')">About Us</span>
+    <span class="nav-link text-xl" onclick="closeMenuAndScroll('menu')">Menu</span>
+    <span class="nav-link text-xl" onclick="closeMenuAndScroll('order')">Order Now</span>
+    <span class="nav-link text-xl" onclick="closeMenuAndScroll('contact')">Contact</span>
+  </div>
+
+  <!-- ══════════════════════════ LIVE MASCOT ══════════════════════════ -->
+  <div id="live-mascot-container">
+    <svg id="mascot-svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+      <!-- Shadow -->
+      <ellipse cx="100" cy="240" rx="40" ry="8" fill="rgba(0,0,0,0.5)" id="mascot-shadow" />
+
+      <!-- Group: Complete Character (for jumping/bouncing) -->
+      <g id="mascot-body-wrapper">
+
+        <!-- Legs (Back and Front for running animation) -->
+        <g id="leg-back">
+          <rect x="105" y="190" width="16" height="40" rx="8" class="mascot-skin" />
+          <path d="M 105 230 Q 120 230 130 240 L 100 240 Z" fill="#663300" /> <!-- Sandal -->
+        </g>
+        <g id="leg-front">
+          <rect x="75" y="190" width="16" height="40" rx="8" class="mascot-skin" />
+          <path d="M 75 230 Q 90 230 100 240 L 70 240 Z" fill="#663300" /> <!-- Sandal -->
+        </g>
+
+        <!-- Main Body (Thobe) -->
+        <path d="M 60 90 L 140 90 L 150 200 L 50 200 Z" class="mascot-thobe" id="torso" />
+        <!-- Thobe collar/details -->
+        <path d="M 95 90 L 105 90 L 105 130 L 95 130 Z" fill="#eee" />
+
+        <!-- Back Arm (Holding Dish) -->
+        <g id="arm-back">
+          <!-- Sleeve -->
+          <path d="M 140 95 Q 170 110 160 140" stroke="#fff" stroke-width="20" stroke-linecap="round" fill="none" />
+          <!-- Hand -->
+          <circle cx="160" cy="145" r="10" class="mascot-skin" />
+          <!-- Platter -->
+          <ellipse cx="165" cy="135" rx="35" ry="8" class="mascot-gold" />
+          <ellipse cx="165" cy="132" rx="30" ry="5" fill="#e6c87a" />
+          <!-- Steam (Simple) -->
+          <path d="M 155 120 Q 160 110 155 100 M 175 125 Q 180 115 175 105" stroke="#fff" stroke-width="2" fill="none"
+            opacity="0.5" />
+        </g>
+
+        <!-- Head & Keffiyeh -->
+        <g id="head-group">
+          <!-- Keffiyeh Back Drop -->
+          <path d="M 60 50 Q 40 100 50 140 Q 100 120 140 140 Q 160 100 140 50 Z" fill="#fff" />
+          <!-- Agal (Black rope) -->
+          <ellipse cx="100" cy="35" rx="42" ry="12" fill="#111" />
+          <ellipse cx="100" cy="40" rx="43" ry="12" fill="#222" />
+
+          <!-- Face -->
+          <circle cx="100" cy="65" r="35" class="mascot-skin" />
+
+          <!-- Beard -->
+          <path d="M 70 65 Q 100 120 130 65 Q 100 90 70 65" class="mascot-beard" />
+          <path d="M 75 80 Q 100 115 125 80" fill="#111" />
+          <!-- Mustache & Smile -->
+          <path d="M 85 75 Q 100 70 115 75 Z" class="mascot-beard" />
+          <path d="M 90 78 Q 100 95 110 78" fill="#fff" id="mascot-smile" /> <!-- Cute smile -->
+
+          <!-- Eyes -->
+          <g id="eyes">
+            <ellipse cx="88" cy="55" rx="6" ry="8" class="mascot-eye" />
+            <ellipse cx="112" cy="55" rx="6" ry="8" class="mascot-eye" />
+            <!-- Pupils (moving) -->
+            <circle cx="89" cy="56" r="3" class="mascot-pupil" id="pupil-l" />
+            <circle cx="111" cy="56" r="3" class="mascot-pupil" id="pupil-r" />
+          </g>
+
+          <!-- Eyebrows -->
+          <path d="M 80 45 Q 88 40 95 47" stroke="#111" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path d="M 105 47 Q 112 40 120 45" stroke="#111" stroke-width="4" stroke-linecap="round" fill="none" />
+        </g>
+
+        <!-- Front Arm (Running/Swinging) -->
+        <g id="arm-front">
+          <!-- Sleeve -->
+          <path d="M 60 95 Q 40 130 50 160" stroke="#fff" stroke-width="22" stroke-linecap="round" fill="none" />
+          <!-- Hand -->
+          <circle cx="52" cy="165" r="11" class="mascot-skin" />
+        </g>
+
+      </g>
+    </svg>
+  </div>
+
+
+  <!-- ══════════════════════════ HOME / HERO ══════════════════════════ -->
+  <section id="home" class="w-full flex px-6 text-center">
+    <div class="max-w-4xl mx-auto z-10 relative mt-20 md:mt-0">
+      <!-- Star/Dallah Logo Above text -->
+      <div
+        class="mb-8 animate-float mx-auto w-20 h-20 bg-[rgba(200,169,81,0.05)] rounded-full flex items-center justify-center border border-primaryGold/20">
+        <img src="logo.png" alt="Habibi Logo"
+          class="h-full w-auto object-contain drop-shadow-[0_4px_12px_rgba(200,169,81,0.3)]"
+          onerror="this.style.display='none'" />
+      </div>
+
+      <h1
+        class="font-heading text-4xl sm:text-6xl lg:text-7xl font-medium gold-text tracking-widest leading-tight mb-6">
+        Habibi Arabian<br />Mandi
+      </h1>
+
+      <p
+        class="font-body text-sm sm:text-lg text-textWhite/70 tracking-[0.2em] font-light max-w-2xl mx-auto mb-12 uppercase leading-relaxed">
+        A 5-Star Culinary Journey into the Heart of Dubai's Authentic Flavors.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+        <button onclick="scrollToId('menu')"
+          class="px-8 py-4 bg-gradient-to-r from-primaryGold to-softGold text-bg font-medium tracking-[0.1em] text-sm hover:scale-105 transition-transform">
+          EXPLORE MENU
+        </button>
+        <button onclick="scrollToId('order')"
+          class="px-8 py-4 border border-primaryGold/50 text-softGold font-medium tracking-[0.1em] text-sm hover:bg-primaryGold/10 transition-colors">
+          ORDER DIRECTLY
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ ABOUT US ══════════════════════════ -->
+  <section id="about" class="section-padding bg-darkAccent relative">
+    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-16">
+      <div class="flex-1 reveal w-full">
+        <div
+          class="aspect-[4/5] lg:aspect-square w-full rounded-tl-[80px] rounded-br-[80px] overflow-hidden border border-primaryGold/20 relative">
+          <div class="absolute inset-0 bg-primaryGold/10 z-10 mix-blend-overlay"></div>
+          <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80"
+            alt="Restaurant Interior" class="w-full h-full object-cover" loading="lazy" />
+        </div>
+      </div>
+
+      <div class="flex-1 reveal text-center lg:text-left">
+        <h2 class="section-title gold-text">Our Heritage</h2>
+        <p class="section-subtitle lg:ml-0">The True Taste of Arabia</p>
+
+        <p class="font-body text-textWhite/70 font-light leading-relaxed mb-6 text-[0.95rem]">
+          At <strong>Habibi Arabian Mandi</strong>, we bring the majestic dining culture of Dubai directly to your
+          table. Born from generations of traditional slow-cooking methods, our chefs masterfully blend rich Yemeni
+          spices, aged basmati, and the finest tender meats to create an unforgettable premium experience.
+        </p>
+        <p class="font-body text-textWhite/70 font-light leading-relaxed mb-10 text-[0.95rem]">
+          Every dish is a celebration of hospitality. Whether you're enjoying our slow-smoked Mandi or our delicately
+          crafted mocktails, you are family. <em>Ahlan Wa Sahlan.</em>
+        </p>
+
+        <div class="w-24 h-px bg-primaryGold lg:mx-0 mx-auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ COMPACT MENU ══════════════════════════ -->
+  <section id="menu" class="section-padding">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="section-title gold-text reveal">The Menu</h2>
+      <p class="section-subtitle reveal">Exquisite Authentic Offerings</p>
+
+      <div class="section-divider reveal">
+        <div class="divider-line"></div>
+        <div class="divider-gem"></div>
+        <div class="divider-line rev"></div>
+      </div>
+
+      <!-- STARTERS -->
+      <div class="mb-16">
+        <h3 class="menu-category-title reveal">Starters</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Dish 1 -->
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1577906096429-f73c2c312435?auto=format&fit=crop&w=300&q=80"
+                alt="Hummus Royale" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Hummus Royale</h4>
+                <span class="dish-price">₹ 149</span>
+              </div>
+              <p class="dish-desc">Velvety chickpea hummus drizzled with premium extra-virgin olive oil and smoked
+                paprika.</p>
+            </div>
+          </div>
+
+          <!-- Dish 2 -->
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=300&q=80"
+                alt="Fattoush Salad" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Fattoush Salad</h4>
+                <span class="dish-price">₹ 139</span>
+              </div>
+              <p class="dish-desc">Fresh greens, ripe tomatoes, crisp radishes and toasted pita chips in a tangy sumac
+                dressing.</p>
+            </div>
+          </div>
+
+          <!-- Dish 3 -->
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&w=300&q=80"
+                alt="Baba Ganoush" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Baba Ganoush</h4>
+                <span class="dish-price">₹ 159</span>
+              </div>
+              <p class="dish-desc">Fire-roasted eggplant blended with tahini, lemon and fresh garlic. Smoky and rich.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MOCKTAILS -->
+      <div class="mb-16">
+        <h3 class="menu-category-title reveal">Mocktails</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=300&q=80"
+                alt="Rose Jallab" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Rose Jallab</h4>
+                <span class="dish-price">₹ 119</span>
+              </div>
+              <p class="dish-desc">Grape juice blended with rosewater, served over crushed ice with raisins and pine
+                nuts.</p>
+            </div>
+          </div>
+
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=300&q=80"
+                alt="Arabian Lemon Mint" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Arabian Lemon Mint</h4>
+                <span class="dish-price">₹ 99</span>
+              </div>
+              <p class="dish-desc">Fresh-squeezed lemon with crushed mint leaves and a hint of orange blossom water.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MANDI & BIRYANI -->
+      <div class="mb-10">
+        <h3 class="menu-category-title reveal">Mandi & Biryani (Main Course)</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1633504581786-316c8002b1b3?auto=format&fit=crop&w=300&q=80"
+                alt="Lamb Mandi" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Premium Lamb Mandi</h4>
+                <span class="dish-price">₹ 1,299</span>
+              </div>
+              <p class="dish-desc">Whole slow-smoked lamb resting on saffron Basmati with our secret mandi masala spice
+                blend. Generous portion.</p>
+            </div>
+          </div>
+
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=300&q=80"
+                alt="Chicken Mandi" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Chicken Mandi (Half)</h4>
+                <span class="dish-price">₹ 399</span>
+              </div>
+              <p class="dish-desc">Juicy half-smoked chicken infused with dried lime and baharat, served on fragrant
+                long-grain rice.</p>
+            </div>
+          </div>
+
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=300&q=80"
+                alt="Dum Gosht Biryani" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Dum Gosht Biryani</h4>
+                <span class="dish-price">₹ 379</span>
+              </div>
+              <p class="dish-desc">Slow-cooked dum-style biryani with tender mutton, aged basmati, saffron, and
+                caramelised onions.</p>
+            </div>
+          </div>
+
+          <div class="menu-list-card reveal">
+            <div class="dish-img-wrap">
+              <img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=300&q=80"
+                alt="Grilled Lamb Chops" loading="lazy">
+            </div>
+            <div class="dish-info">
+              <div class="dish-header">
+                <h4 class="dish-name">Grilled Lamb Chops</h4>
+                <span class="dish-price">₹ 549</span>
+              </div>
+              <p class="dish-desc">Tender New Zealand lamb chops marinated in baharat spice blend and char-grilled
+                perfectly.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ ORDER / TAKEAWAY ══════════════════════════ -->
+  <section id="order" class="section-padding bg-darkAccent border-y border-primaryGold/10 relative overflow-hidden">
+    <div
+      class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550226891-ef816aed4ca8?auto=format&fit=crop&w=1920&q=80')] bg-cover opacity-10">
+    </div>
+    <div class="max-w-4xl mx-auto text-center relative z-10 reveal">
+      <h2 class="font-heading text-3xl sm:text-5xl gold-text mb-4">Craving Authentic Taste?</h2>
+      <p class="font-body text-textWhite/60 mb-10 w-3/4 mx-auto font-light">Skip the queue. Pre-order your Mandi online
+        for swift takeaway or reserve a table for an unforgettable dining experience.</p>
+
+      <div class="flex flex-col sm:flex-row justify-center gap-6">
+        <button
+          class="px-10 py-5 bg-primaryGold text-bg font-medium tracking-widest text-sm hover:bg-softGold transition-colors">
+          ORDER TAKEAWAY
+        </button>
+        <button
+          class="px-10 py-5 bg-cardBg text-primaryGold border border-primaryGold/30 font-medium tracking-widest text-sm hover:border-primaryGold transition-colors">
+          RESERVE A TABLE
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ FOOTER / CONTACT ══════════════════════════ -->
+  <footer id="contact" class="py-16 px-6 bg-[#050505]">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left">
+
+      <!-- Brand -->
+      <div>
+        <img src="logo.png" alt="Habibi Logo"
+          class="h-12 w-auto mx-auto md:mx-0 mb-4 opacity-90 object-contain drop-shadow-sm"
+          onerror="this.style.display='none'" />
+        <h3 class="font-heading text-xl gold-text tracking-widest mb-3">Habibi Arabian Mandi</h3>
+        <p class="text-[0.8rem] text-textWhite/50 leading-relaxed font-light pr-0 md:pr-4">
+          Immerse yourself in a luxurious Dubai dining aesthetic. Authentic ingredients, traditional cooking, served
+          with passion.
+        </p>
+      </div>
+
+      <!-- Contact Info -->
+      <div>
+        <h4 class="font-heading text-lg text-softGold mb-4 tracking-wider">Contact Us</h4>
+        <p class="text-[0.85rem] text-textWhite/70 font-light mb-2">📍 123 Sheikh Road, Culinary District</p>
+        <p class="text-[0.85rem] text-textWhite/70 font-light mb-2">📞 +91 98765 43210</p>
+        <p class="text-[0.85rem] text-textWhite/70 font-light">✉️ bookings@habibimandi.com</p>
+      </div>
+
+      <!-- Hours -->
+      <div>
+        <h4 class="font-heading text-lg text-softGold mb-4 tracking-wider">Opening Hours</h4>
+        <p class="text-[0.85rem] text-textWhite/70 font-light mb-2">Mon - Thu: <span class="text-primaryGold">12:00 PM -
+            11:30 PM</span></p>
+        <p class="text-[0.85rem] text-textWhite/70 font-light mb-2">Fri - Sun: <span class="text-primaryGold">12:00 PM -
+            1:00 AM</span></p>
+      </div>
+
+    </div>
+
+    <div class="max-w-6xl mx-auto mt-12 pt-8 border-t border-primaryGold/10 text-center flex flex-col items-center">
+      <p class="font-body text-[0.7rem] text-textWhite/30 tracking-widest font-light mb-2">© 2024 HABIBI ARABIAN MANDI.
+      </p>
+      <p class="font-body text-[0.65rem] text-primaryGold/50 tracking-[0.2em] font-light">أهلاً وسهلاً · AHLAN WA SAHLAN
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // ══ Navbar Scroll Effect ══
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // ══ Scroll Helper ══
+    function scrollToId(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const navH = document.getElementById('navbar').offsetHeight;
+      window.scrollTo({ top: el.offsetTop - navH, behavior: 'smooth' });
+    }
+
+    // ══ Mobile Menu Toggle ══
+    const burgerBtn = document.getElementById('burger-btn');
+    const closeMenuBtn = document.getElementById('close-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    burgerBtn.addEventListener('click', () => { mobileMenu.classList.add('open'); });
+    closeMenuBtn.addEventListener('click', () => { mobileMenu.classList.remove('open'); });
+
+    window.closeMenuAndScroll = function (id) {
+      mobileMenu.classList.remove('open');
+      setTimeout(() => scrollToId(id), 300);
+    }
+
+    // ══ Animations (GSAP) ══
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Reveal Sections
+    gsap.utils.toArray('.reveal').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1, y: 0, duration: 1, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+        });
+    });
+
+    // ========== THE LIVE ANIMATED MASCOT ==========
+    const mascotContainer = document.getElementById('live-mascot-container');
+    const armFront = document.getElementById('arm-front');
+    const armBack = document.getElementById('arm-back');
+    const legFront = document.getElementById('leg-front');
+    const legBack = document.getElementById('leg-back');
+    const torso = document.getElementById('torso');
+    const bodyWrapper = document.getElementById('mascot-body-wrapper');
+
+    // Set transform origins for rotation
+    gsap.set([armFront, armBack], { transformOrigin: "top center" });
+    gsap.set([legFront, legBack], { transformOrigin: "top center" });
+
+    // Running Animation Logic
+    let isRunning = false;
+    let scrollTimeout;
+    let lastScrollY = window.scrollY;
+
+    // Create ongoing timeline for legs/arms that we can play/pause
+    const runTL = gsap.timeline({ repeat: -1, paused: true });
+
+    // Legs alternating stride
+    runTL.to(legFront, { rotation: 25, duration: 0.15, ease: "power1.inOut" }, 0)
+      .to(legBack, { rotation: -25, duration: 0.15, ease: "power1.inOut" }, 0)
+      .to(legFront, { rotation: -25, duration: 0.15, ease: "power1.inOut" }, 0.15)
+      .to(legBack, { rotation: 25, duration: 0.15, ease: "power1.inOut" }, 0.15);
+
+    // Arms alternating stride (opposite to legs)
+    runTL.to(armFront, { rotation: -15, duration: 0.15, ease: "power1.inOut" }, 0)
+      .to(armBack, { rotation: 10, duration: 0.15, ease: "power1.inOut" }, 0)
+      .to(armFront, { rotation: 15, duration: 0.15, ease: "power1.inOut" }, 0.15)
+      .to(armBack, { rotation: -10, duration: 0.15, ease: "power1.inOut" }, 0.15);
+
+    // Body bounce
+    runTL.to(bodyWrapper, { y: -8, duration: 0.15, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0)
+      .to(bodyWrapper, { y: -8, duration: 0.15, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.15);
+
+    // Scroll Event Listener
+    window.addEventListener('scroll', () => {
+      const currentScrollY = window.scrollY;
+
+      // Determine scroll direction to flip mascot if requested, but for now we keep him facing forward/right
+      // He's "running" to keep up with the scroll
+
+      if (!isRunning) {
+        isRunning = true;
+        runTL.play();
+        // Tilt body forward slightly when running
+        gsap.to(bodyWrapper, { rotation: 5, duration: 0.2, transformOrigin: "bottom center" });
+      }
+
+      // Clear timeout to stop running when scroll stops
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        isRunning = false;
+        runTL.pause();
+
+        // Reset limbs to idle
+        gsap.to([armFront, armBack, legFront, legBack, bodyWrapper], {
+          rotation: 0, y: 0, duration: 0.3, ease: 'power2.out'
+        });
+
+      }, 150); // Stop 150ms after scroll ends
+    });
+
+    // Mascot Hover interaction: Wink and Wave!
+    mascotContainer.addEventListener('mouseenter', () => {
+      if (isRunning) return;
+
+      // Close left eye (wink)
+      gsap.to('#mascot-smile', { scaleY: 1.5, transformOrigin: "center", duration: 0.2, yoyo: true, repeat: 1 });
+
+      // Wave front arm
+      gsap.to(armFront, { rotation: -60, duration: 0.3, ease: "back.out(1.7)" });
+      gsap.to(armFront, { rotation: -40, duration: 0.15, yoyo: true, repeat: 3, delay: 0.3 });
+      gsap.to(armFront, { rotation: 0, duration: 0.3, delay: 0.9, ease: "power2.in" });
+    });
+
+  </script>
+
+</body>
+
+</html>
